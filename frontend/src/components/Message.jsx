@@ -1,41 +1,19 @@
-import React from 'react';
 import TracePanel from './TracePanel';
 
-export default function Message({ role, text, status, sources, callsUsed, trace }) {
-  const isUser = role === 'user';
-  
+export default function Message({ question, error, result }) {
+  if (question) return <div className="question">{question}</div>;
+  if (error) return <p role="alert">{error}</p>;
+  const { answer, status, supporting_pages: pages, calls_used, calls_remaining, trace } = result;
   return (
-    <div className={`message-wrapper ${isUser ? 'user-message' : 'agent-message'}`}>
-      <div className="message-header">
-        {isUser ? 'User' : 'Agent'}
+    <article>
+      <strong>DocuLens</strong>
+      {status === 'INSUFFICIENT_INFORMATION' && <p className="warning">Insufficient information</p>}
+      <div className="answer">{answer}</div>
+      <div className="sources">
+        {pages?.map(page => <span key={page}>Page {page}</span>)}
+        {calls_used != null && <span>{calls_used} / {calls_used + calls_remaining} tool calls</span>}
       </div>
-      
-      <div className="message-content">
-        {status === 'INSUFFICIENT_INFORMATION' && (
-          <div className="insufficient-header">INSUFFICIENT INFORMATION</div>
-        )}
-        
-        <div className="message-text">
-          {text}
-        </div>
-        
-        {!isUser && sources && sources.length > 0 && (
-          <div className="message-sources">
-            <strong>Sources:</strong> 
-            <span className="source-link"> [{sources}]</span>
-          </div>
-        )}
-        
-        {!isUser && callsUsed !== undefined && (
-          <div className="message-calls">
-            <strong>Tool calls:</strong> {callsUsed} / 6
-          </div>
-        )}
-      </div>
-
-      {!isUser && trace && (
-        <TracePanel trace={trace} callsUsed={callsUsed} />
-      )}
-    </div>
+      <TracePanel trace={trace} />
+    </article>
   );
 }

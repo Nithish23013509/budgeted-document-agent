@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 160">
+<defs>
+<linearGradient id="blue" x1=".2" y1="0" x2=".7" y2="1"><stop stop-color="#85beff"/><stop offset=".5" stop-color="#518aff"/><stop offset="1" stop-color="#2856f1"/></linearGradient>
+<linearGradient id="paper" x2=".5" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#ccdeff"/></linearGradient>
+<radialGradient id="fade"><stop stop-color="#bad6ff"/><stop offset="1" stop-color="#bad6ff" stop-opacity="0"/></radialGradient>
+<pattern id="dots" width="13" height="13" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.25" fill="#649afe"/></pattern>
+<mask id="soft"><ellipse cx="140" cy="80" rx="140" ry="80" fill="url(#fade)"/></mask>
+<path id="star" d="M0-14Q2-2 13 0Q2 2 0 14Q-2 2-13 0Q-2-2 0-14"/>
+<filter id="shadow" x="-50%" y="-50%" width="200%" height="220%"><feDropShadow dx="0" dy="8" stdDeviation="7" flood-color="#2852ce" flood-opacity=".18"/></filter>
+</defs>
+<rect width="280" height="160" fill="url(#dots)" mask="url(#soft)"/>
+<ellipse cx="140" cy="84" rx="112" ry="76" fill="url(#fade)" opacity=".65"/>
+<g filter="url(#shadow)">
+<g transform="rotate(-10 120 70)">
+<path d="M100 39h48q21 0 21 21v22q0 19-21 19h-30l-19 13 2-14Q79 99 79 80V60q0-21 21-21" fill="url(#paper)" stroke="#adcaff"/>
+<path d="M95 57h40M95 68h29M95 79h14" stroke="#9abaff" stroke-width="4.5" stroke-linecap="round"/>
+</g>
+<g transform="rotate(8 161 90)">
+<path d="M140 58h42q23 0 23 23v18q0 19-17 22l4 14q0 3-4 1l-22-14h-26q-23 0-23-23V81q0-23 23-23" fill="url(#blue)" stroke="#497ffe"/>
+<g fill="white"><circle cx="142" cy="90" r="5"/><circle cx="161" cy="90" r="5"/><circle cx="180" cy="90" r="5"/></g>
+</g></g>
+<use href="#star" x="188" y="36" fill="#427eff"/><use href="#star" transform="translate(208 23) scale(.55)" fill="#95c0ff"/><use href="#star" transform="translate(65 106) scale(.65)" fill="#749dff"/>
+</svg>

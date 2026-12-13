@@ -1,64 +1,61 @@
-import React, { useState } from 'react';
+import { useRef, useState } from 'react';
+import { FileText, Upload, LoaderCircle, CircleCheck, Trash2 } from 'lucide-react';
 import { uploadPdf } from '../api';
 
-export default function UploadPanel({ onUploadSuccess }) {
+export default function UploadPanel({ doc, onChange }) {
+  const picker = useRef(null);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
-  const [docMeta, setDocMeta] = useState(null);
+  const [dragging, setDragging] = useState(false);
+  const [error, setError] = useState('');
 
-  const handleFileChange = async (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
-
-    if (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) {
-      setError("Please select a valid PDF file.");
+  async function upload(files) {
+    if (!files.length || loading) return;
+    const file = files[0];
+    if (files.length !== 1 || !/\.pdf$/i.test(file.name)) {
+      setError('Choose one PDF file at a time.');
       return;
     }
-
     setLoading(true);
-    setError(null);
-
+    setError('');
     try {
-      const meta = await uploadPdf(file);
-      setDocMeta(meta);
-      onUploadSuccess(meta);
+      onChange(await uploadPdf(file));
     } catch (err) {
-      setError(err.message || "Unable to read this PDF. Please try another PDF.");
+      setError(err instanceof TypeError ? 'Cannot reach the upload server. Please try again.' : err.message);
     } finally {
       setLoading(false);
     }
-  };
+  }
 
   return (
-    <div className="card">
-      <h2 className="section-title">DOCUMENT</h2>
-      <div className="upload-box">
-        {!docMeta ? (
-          <>
-            <label className="upload-label">
-              <input 
-                type="file" 
-                accept="application/pdf" 
-                onChange={handleFileChange} 
-                disabled={loading} 
-                style={{ display: 'none' }} 
-              />
-              <span className="upload-btn">
-                {loading ? "Uploading..." : "Drop PDF here / Select PDF"}
-              </span>
-            </label>
-            {error && <div className="error-text">{error}</div>}
-          </>
-        ) : (
-          <div className="upload-success">
-            <div className="doc-icon">📄</div>
-            <div className="doc-info">
-              <div className="doc-name">✓ {docMeta.title}</div>
-              <div className="doc-pages">{docMeta.pages} pages</div>
-            </div>
-          </div>
-        )}
-      </div>
-    </div>
+    <section className="document">
+      <h2><FileText />Document</h2>
+      {doc ? (
+        <div className="file">
+          <span><CircleCheck size={16} />Ready to chat</span>
+          <strong>{doc.title}</strong>
+          {doc.pages} {doc.pages === 1 ? 'page' : 'pages'}
+          <button onClick={() => {
+            if (window.confirm('Remove this PDF from the workspace and clear the chat? The server keeps the uploaded file.')) onChange(null);
+          }}><Trash2 size={16} />Remove document</button>
+        </div>
+      ) : (
+        <>
+          <input hidden ref={picker} type="file" accept=".pdf,application/pdf"
+            onChange={e => { upload(e.target.files); e.target.value = ''; }} />
+          <button className={dragging ? 'drop active' : 'drop'} disabled={loading}
+            onClick={() => picker.current.click()}
+            onDragOver={e => { e.preventDefault(); setDragging(true); }}
+            onDragLeave={() => setDragging(false)}
+            onDrop={e => { e.preventDefault(); setDragging(false); upload(e.dataTransfer.files); }}>
+            <img src="/folder.svg" alt="" width="106" />
+            <strong>{loading ? 'Reading your PDF…' : 'Drop your PDF here'}</strong>
+            <span className="primary">{loading ? <LoaderCircle className="spin" /> : <Upload size={17} />}
+              {loading ? 'Uploading…' : 'Browse files'}
+            </span>
+          </button>
+          {error && <p role="alert">{error}</p>}
+        </>
+      )}
+    </section>
   );
 }
